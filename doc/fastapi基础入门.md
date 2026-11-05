@@ -38,7 +38,7 @@ uvicorn 加载方式：模块路径:变量名  →  本项目 backend.main:app
     async def：协程，适合 await IO
     普通 def：同步函数，FastAPI 会丢到线程池执行，并不会变成异步
     
-    路由就是将 路径，请求方法，装饰器下方的函数 组合起来形成一个映射关系
+    路由就是将 路径，请求方法get/delete/...，装饰器下方的函数 组合起来形成一个映射关系
     path:[请求路径/为根]
     tags:[给接口分组的标签]
     summary:[接口的总结概要]
@@ -46,6 +46,8 @@ uvicorn 加载方式：模块路径:变量名  →  本项目 backend.main:app
     response_description:[响应数据的详细描述]
     
     fastapi中返回任意东西都可以，一般是字典/对象，它会自动帮我们转换为json
+
+    给参数添加描述：形参后面添加‘=’，Path(description = ‘’)，需要导包FastApi.Path
 
 2、路由分发：
     将整个app看作一个总路由
@@ -56,10 +58,10 @@ uvicorn 加载方式：模块路径:变量名  →  本项目 backend.main:app
 
 
 3、路由参数（参数最好有类型提示）
-    请求参数，通过路由路径携带的方式  "/studentsId/{student_id}"
-
+    路由传参，请求参数，通过路由路径携带的方式  "/studentsId/{student_id}"
+        
     @chat.get('/studentsId/{student_id}', summary='查询当个学生')
-    def find_student(student_id: int):    默认情况下，fastapi提供了数据转换和数据校验供功能
+    def find_student(student_id: int):    默认情况下，fastapi提供了数据转换和数据校验供功能，但是形参要和我们的路径参数保持一致
         print()
         return
     分路由一致，但是一个传参一个不传参是不影响的；如果有路由传参可能和其他路由冲突，它是按照顺序来匹配的
@@ -68,6 +70,21 @@ uvicorn 加载方式：模块路径:变量名  →  本项目 backend.main:app
     def find_all_student():    默认情况下，fastapi提供了数据转换和数据校验供功能
         print()
         return
+
+    如果将@chat.get('/studentsId/all', summary='查询所有学生')  这样的话会报类型错误的异常，按顺序匹配，
+    优先匹配@chat.get('/studentsId/{student_id}', summary='查询当个学生')这个了，这个时候换个顺序就好了
+    不过一般同一类型功能路径保持一致即可
+
+4、预设值参数
+    预先设定可能的有效的参数值，枚举Enum类 ； 接口中传递的参数必须属于其中 
+class EmpName(Enum):   # 继承Enum
+    zs = '张三'
+    ls = '李四'
+    ww = '王五'
+    
+5、请求URL传参
+    ?后面添加参数，就是URL传参，键值对类型，以&隔开
+    
 
 三、项目部署
 方式 A：Git + 依赖锁定（很常见）
