@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 
+from backend.api.fastApiDemo import path, url
 from backend.api.routers import chat
 from backend.core.config import settings
 
@@ -65,6 +66,9 @@ uvicorn 加载方式：模块路径:变量名  →  本项目 backend.main:app
     app.include_router(chat.chat)
 """
 app.include_router(chat.router)
+app.include_router(path.pathDemo)
+app.include_router(url.urlDemo)
+
 
 
 
